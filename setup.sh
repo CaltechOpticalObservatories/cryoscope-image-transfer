@@ -113,7 +113,7 @@ elif [ "$IFACE_COUNT" -eq 0 ]; then
 else
     if [ -f "$MACHINE_CONF" ]; then
         RECORDED=$(awk -F= '$1=="IFACE"{print $2}' "$MACHINE_CONF")
-        if [ -n "$RECORDED" ] && ip link show "$RECORDED" >/dev/null 2>&1; then
+        if [ -n "$RECORDED" ] && printf '%s\n' "$IFACE_LIST" | grep -qx "$RECORDED"; then
             IFACE=$RECORDED
             note "more than one global-scope interface; using $IFACE as recorded
             in $MACHINE_CONF."
