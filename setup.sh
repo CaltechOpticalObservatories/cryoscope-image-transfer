@@ -293,7 +293,7 @@ ok "cryocontrol, concordia1, concordia2 resolve to the table addresses"
 step "Packages"
 
 case "$MACHINE_ROLE" in
-    emitter) PKGS="inotify-tools openssh-server rsync curl coreutils socat" ;;
+    emitter) PKGS="inotify-tools openssh-server rsync curl coreutils socat gcc libc6-dev" ;;
     data)    PKGS="rsync openssh-client openssh-server util-linux socat nginx cron curl iptables-persistent coreutils" ;;
 esac
 
@@ -356,6 +356,22 @@ else ok "notify-images.sh unchanged"; fi
 if install_src 644 units/notify-images.service /etc/systemd/system/notify-images.service
 then ok "wrote notify-images.service"; mark_changed notify-images
 else ok "notify-images.service unchanged"; fi
+
+step "IGMP querier"
+
+# The switch passes multicast only to ports that answer a periodic IGMP query.
+# Nothing else on the site LAN sends one, so cryocontrol does.
+QUERIER_BIN=$(mktemp)
+cc -O2 -Wall -o "$QUERIER_BIN" "$SRCDIR/bin/igmp-querier.c" \
+    || die "could not compile bin/igmp-querier.c"
+if install_file 755 /usr/local/bin/igmp-querier < "$QUERIER_BIN"
+then ok "wrote /usr/local/bin/igmp-querier"; mark_changed igmp-querier
+else ok "igmp-querier unchanged"; fi
+rm -f "$QUERIER_BIN"
+
+if install_src 644 units/igmp-querier.service /etc/systemd/system/igmp-querier.service
+then ok "wrote igmp-querier.service"; mark_changed igmp-querier
+else ok "igmp-querier.service unchanged"; fi
 
 step "Hash manifest"
 
@@ -722,6 +738,9 @@ if [ "$MACHINE_ROLE" = emitter ]; then
     sudo systemctl enable --now notify-images >/dev/null 2>&1 \
         || die "notify-images failed to start. journalctl -u notify-images -n 20"
     ok "notify-images enabled and running"
+    sudo systemctl enable --now igmp-querier >/dev/null 2>&1 \
+        || die "igmp-querier failed to start. journalctl -u igmp-querier -n 20"
+    ok "igmp-querier enabled and running"
     sudo systemctl enable --now acq-hash >/dev/null 2>&1 \
         || die "acq-hash failed to start. journalctl -u acq-hash -n 20"
     ok "acq-hash enabled and running"

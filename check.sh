@@ -163,6 +163,24 @@ else
     pass "notify-images stable" "${NRESTART:-0} restarts"
 fi
 
+if systemctl is-enabled --quiet igmp-querier 2>/dev/null; then
+    pass "igmp-querier enabled"
+else
+    fail "igmp-querier enabled" "sudo systemctl enable --now igmp-querier"
+fi
+if systemctl is-active --quiet igmp-querier 2>/dev/null; then
+    pass "igmp-querier running"
+else
+    fail "igmp-querier running" "journalctl -t igmp-querier -n 20 --no-pager"
+fi
+
+NRESTART=$(systemctl show igmp-querier -p NRestarts --value 2>/dev/null)
+if [ "${NRESTART:-0}" -gt 3 ]; then
+    fail "igmp-querier stable" "$NRESTART restarts -- the program is exiting"
+else
+    pass "igmp-querier stable" "${NRESTART:-0} restarts"
+fi
+
 head_ "Hash manifest"
 
 if systemctl is-enabled --quiet acq-hash 2>/dev/null; then

@@ -34,7 +34,9 @@ check.sh reports whether all of this is working.
     (1) cryocontrol announces each new image on the network (multicast), and
         concordia1 pulls it at once with rsync over SSH. concordia1 also
         pulls every 3 seconds and every hour, so an image whose announcement
-        is lost still arrives.
+        is lost still arrives. The network switch passes announcements only
+        to machines that answer a query every few minutes, and igmp-querier
+        on cryocontrol sends that query every 60 seconds.
     (2) concordia1 announces each image it now holds. cryostep, and any other
         machine listed as an eavesdropper in site.conf, may fetch it from
         concordia1 over HTTP.
@@ -124,6 +126,10 @@ cryocontrol, and what to do about each:
                               systemctl status acq-hash.
     reaper last pass          the reaper failed. systemctl status reaper, and
                               journalctl -t reaper -n 20.
+    igmp-querier running      announcements stop reaching concordia1 and
+                              cryostep a few minutes after they start
+                              listening. Images still arrive by the 3 second
+                              pull. journalctl -t igmp-querier -n 20.
     concordia manifest        no concordia serves data.manifest, so nothing
       reachable               is verified and nothing is deleted. Run check.sh
                               on the active concordia; it shows why.
@@ -336,6 +342,8 @@ Logs
     journalctl -t acq-hash        cryocontrol, only an image it could not read
     journalctl -t arrival-hash    concordia, only an image it could not read
     journalctl -t trigger-pull    concordia, one line per notified image
+    journalctl -t igmp-querier    cryocontrol, one line at start, and one per
+                                  query it could not send
 
     Use -t, as here. These lines are written by logger, and journalctl -u
     misses some or all of them. Whether a service is running at all:

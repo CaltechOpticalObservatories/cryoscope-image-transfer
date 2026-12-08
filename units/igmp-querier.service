@@ -1,0 +1,17 @@
+[Unit]
+Description=IGMP querier for the instrument LAN
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=user
+EnvironmentFile=/etc/cryoscope/machine.conf
+ExecStart=/usr/local/bin/igmp-querier ${IFACE}
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
