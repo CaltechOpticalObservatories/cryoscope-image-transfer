@@ -68,9 +68,12 @@ REQUIREMENTS
 
     Each IMAGE_AVAILABLE carries a URL naming the serving machine, so the
     names are needed even when DATA in sweep.sh is an address.
-    This machine's address listed in EAVESDROPPERS in site.conf on all three
-    instrument machines, and setup.sh run on each. Until then the firewall
-    refuses the fetch.
+
+    For fetching only: this machine's address listed in EAVESDROPPERS in
+    site.conf, and setup.sh run on concordia1 and concordia2. Their firewalls
+    refuse port 8080 to any address not listed. Keep the same site.conf on all
+    three instrument machines; setup.sh installs whichever copy it is run
+    with.
     On Windows, an inbound firewall rule for UDP 5555. It is blocked by
     default and the failure is silent.
 
