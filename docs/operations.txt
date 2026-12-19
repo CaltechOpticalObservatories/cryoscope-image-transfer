@@ -51,6 +51,9 @@ check.sh reports whether all of this is working.
     (6) when cryocontrol:/images fills, the reaper deletes from cryocontrol the
         oldest images whose fingerprints match in both manifests. No program
         here ever deletes anything on concordia1.
+        After every pass the reaper tells the disk which of its blocks are
+        free (fstrim). An SSD that is not told slows down as it fills, and
+        every program on cryocontrol waits on it.
 
 
 --------------------------------------------------------------------------------
@@ -339,6 +342,7 @@ concordia, /data/manifests
 
 Logs
     journalctl -t reaper          cryocontrol, one summary per pass
+    journalctl -t fstrim          cryocontrol, what each pass trimmed
     journalctl -t acq-hash        cryocontrol, only an image it could not read
     journalctl -t arrival-hash    concordia, only an image it could not read
     journalctl -t trigger-pull    concordia, one line per notified image
