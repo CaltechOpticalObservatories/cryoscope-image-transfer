@@ -104,8 +104,6 @@ check.sh reports whether all of this is working.
 
          sudo poweroff
 
-The reaper starts in dry run. Nothing is deleted until section 3 is done.
-
 
 --------------------------------------------------------------------------------
 2. CHECKING
@@ -176,11 +174,11 @@ new to delete; if that persists for days, the thresholds do not fit the disk
 3. TURNING ON DELETION
 --------------------------------------------------------------------------------
 
-The reaper is installed in dry run. It runs by itself every 10 minutes, works
-out what it would delete, and deletes nothing. It lists nothing until the disk
-reaches REAP_START_PCT (75% as shipped), so do this once df -h /images shows
-the disk at or past that. check.sh fails "image disk" when the disk reaches that
-point in dry run, so that FAIL is the signal to do this. On cryocontrol:
+The reaper runs by itself every 10 minutes, works out what it would delete,
+and deletes nothing. It lists nothing until the disk reaches REAP_START_PCT,
+so do this once df -h /images shows the disk at or past that. check.sh fails
+"image disk" when the disk reaches that point in dry run, so that FAIL is the signal
+to do this. On cryocontrol:
 
   1. Read what the reaper would delete, oldest first:
 
@@ -217,8 +215,8 @@ Thresholds
 
 Change them the same way as REAP_DRY_RUN. Images younger than
 REAP_MIN_AGE_HOURS are never deleted, so a day's images must fit between
-REAP_START_PCT and full. On a 600 GB disk at 75%, that is 150 GB. To see how
-much one night took, and how full the disk is:
+REAP_START_PCT and full. To see how much one night took, and how full thew
+disk is:
 
     du -sh /images/20261203
     df -h /images
